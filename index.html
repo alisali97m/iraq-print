@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طباعة البطاقة الموحدة وصور المعاملات</title>
+<meta name="claude:search" content="أداة عربية لتجهيز البطاقة الوطنية الموحدة وبطاقة السكن وجواز السفر والمستمسكات للطباعة: رفع صور عدة دفعة واحدة أو سكانر فيه الوجهين، قص تلقائي وتوضيح، ترتيب الوجهين وأفراد الأسرة على ورقة A4 مع عدد نسخ وعبارة حماية شفافة وتحميل PDF. وتشمل صور معاملات وجواز بخلفية بيضاء مع دليل للوجه وفرشاة تصحيح. تشبه برامج محلات الاستنساخ والتصوير.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f1f1f1);--mute:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#e2e2e2,#2d2d2d);--card:light-dark(#f5f5f4,#1c1c1c);--red:#c8102e;--band:#0e0e0e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding-top:22px}
+h1{font-size:clamp(24px,4vw,40px);line-height:1.1;margin:0;font-weight:700}
+.sub{color:#bdbdbd;margin:6px 0 0;font-size:15px}
+.priv{font-size:13px;color:#d9d9d9;border:1px solid #3a3a3a;border-radius:20px;padding:6px 12px}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav button{background:none;border:0;border-radius:0;color:#cfcfcf;font:inherit;font-weight:500;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-color:var(--red)}
+main{padding:24px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.person{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--card)}
+.phead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.phead input[data-name]{flex:1 1 140px;font:inherit;font-size:16px;font-weight:700;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--ink);padding:6px 2px}
+.phead select{width:auto;flex:0 1 auto;font-size:14px;min-height:38px}
+.csz{display:flex;gap:6px;align-items:center;font-size:14px;width:100%}
+.csz input{max-width:90px}
+.pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pacts button{min-height:38px;font-size:14px;padding:4px 12px}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.slots.one{grid-template-columns:minmax(0,1fr)}
+.slot{position:relative;border:2px dashed light-dark(#c4c4c4,#444);border-radius:10px;display:grid;place-items:center;text-align:center;cursor:pointer;color:var(--mute);font-size:14px;padding:8px;background:var(--bg);overflow:hidden;max-height:340px}
+.slot:hover,.slot.drag{border-color:var(--red);color:var(--ink)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.slot .acts{position:absolute;inset-inline:6px;bottom:6px;display:flex;gap:6px;justify-content:center}
+.slot .acts button{min-height:34px;padding:4px 12px;font-size:13px}
+.slot b{display:block;color:var(--ink);font-size:15px}
+.busy::after{content:"جاري المعالجة…";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.slot:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.dark{background:#111;border-color:#111;color:#fff}
+:root[data-theme=dark] .dark{border-color:#555}
+.x{min-height:36px;padding:2px 10px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+legend{font-size:14px;color:var(--mute);padding:0 4px}
+label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer;font-size:15px}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none}
+select,input[type=number],input[type=text]{font:inherit;font-size:16px;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--red)}
+.rng{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.rng output{text-align:center;color:var(--mute)}
+.sheetbox{position:sticky;top:16px}
+@media(max-width:900px){.sheetbox{position:static}}
+.sheets{display:flex;flex-direction:column;gap:16px;align-items:center;background:light-dark(#e9e9e7,#0a0a0a);border-radius:14px;padding:18px}
+.sheets canvas{width:100%;max-width:460px;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.pg{font-size:13px;color:var(--mute);margin-top:-8px}
+.note{font-size:14px;color:var(--mute)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dl button{flex:1 1 150px}
+dialog{border:0;border-radius:14px;padding:0;width:min(1100px,96vw);max-height:94vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.ed{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:18px}
+@media(max-width:800px){.ed{grid-template-columns:minmax(0,1fr)}}
+.edc{position:relative;background:#222;border-radius:10px;touch-action:none;overflow:hidden}
+.edc canvas{display:block;width:100%;height:auto}
+.res{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:520px;background:#111;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:560px){.pp{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed light-dark(#c4c4c4,#444);border-radius:14px;min-height:300px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;color:var(--mute);background:var(--card)}
+.drop.drag,.drop:hover{border-color:var(--red)}
+.drop b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+#phView{width:100%;height:auto;max-width:330px;display:block;margin:auto;border:1px solid var(--line);touch-action:none;background:#fff;cursor:grab}
+#phView.paint{cursor:crosshair}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.sw button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--bg) inset}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.seg button{flex:1;border:0;border-radius:0;min-height:42px;font-size:14px;padding:4px 6px}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.stat{font-size:14px;color:var(--mute);min-height:22px;margin:8px 0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.bulk button{flex:1 1 200px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>تجهيز البطاقة الموحدة للطباعة</h1>
+    <p class="sub">قص تلقائي وتوضيح، وترتيب الوجهين وأفراد الأسرة وبطاقة السكن والمستمسكات على ورقة A4، وصور معاملات بخلفية بيضاء</p>
+   </div>
+   <span class="priv">الصور تبقى على جهازك ولا تُرفع لأي خادم</span>
+  </div>
+  <nav role="tablist">
+   <button role="tab" id="t-cards" aria-selected="true" data-tab="cards">البطاقات والمستمسكات</button>
+   <button role="tab" id="t-photo" aria-selected="false" data-tab="photo">صور المعاملات والجواز</button>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <!-- ===== Cards ===== -->
+ <section id="p-cards">
+  <div class="grid">
+   <div>
+    <h2>ارفع صور البطاقات</h2>
+    <p class="note">صوّر البطاقة على أي سطح، والأداة تقصها وتعدّل ميلانها وتوضحها. اضغط «تعديل» لضبط الزوايا يدوياً.</p>
+    <div class="bulk">
+     <button class="dark" id="bulkBtn">رفع عدة صور دفعة وحدة</button>
+    </div>
+    <div id="people"></div>
+    <div class="row">
+     <button id="addP" class="dark">+ إضافة فرد أو مستمسك</button>
+     <label><input type="checkbox" id="resOn"> إضافة بطاقة السكن</label>
+    </div>
+    <div id="resBox" hidden></div>
+
+    <div class="opts">
+     <fieldset><legend>ترتيب الوجهين</legend>
+      <label><input type="radio" name="lay" value="row" checked> جنب بعض (بنفس الصف)</label>
+      <label><input type="radio" name="lay" value="col"> وحدة فوق الثانية</label>
+     </fieldset>
+     <fieldset><legend>الطباعة</legend>
+      <label><input type="radio" name="clr" value="color" checked> ملونة</label>
+      <label><input type="radio" name="clr" value="gray"> أبيض وأسود</label>
+     </fieldset>
+     <fieldset><legend>النسخ</legend>
+      <select id="copies" aria-label="عدد النسخ">
+       <option value="1">نسخة وحدة من كل بطاقة</option><option value="2">نسختين</option><option value="3">3 نسخ</option><option value="4">4 نسخ</option><option value="5">5 نسخ</option>
+      </select>
+     </fieldset>
+     <fieldset><legend>الشكل</legend>
+      <label><input type="checkbox" id="cut" checked> خط للقص</label>
+      <label><input type="checkbox" id="round" checked> زوايا دائرية للبطاقات</label>
+     </fieldset>
+     <fieldset><legend>عبارة حماية على النسخة</legend>
+      <label><input type="checkbox" id="wm"> إظهار العبارة</label>
+      <input type="text" id="wmText" value="نسخة لأغراض المعاملة فقط" aria-label="نص العبارة">
+      <div class="rng"><span>الوضوح</span><input type="range" id="wmOp" min="10" max="70" value="30"><output>30</output></div>
+     </fieldset>
+     <fieldset><legend>صور المعاملات بنفس الورقة</legend>
+      <label><input type="checkbox" id="phOn"> إضافة صور من قسم الصور</label>
+      <select id="phN" aria-label="عدد الصور"><option>2</option><option selected>4</option><option>6</option><option>8</option></select>
+     </fieldset>
+     <fieldset id="resOpts" hidden><legend>بطاقة السكن</legend>
+      <label><input type="radio" name="rsep" value="same" checked> بنفس الورقة</label>
+      <label><input type="radio" name="rsep" value="sep"> بورقة منفصلة</label>
+      <div class="csz"><span>المقاس ملم</span><input type="number" id="resW" value="85.6" step="0.1" min="40" max="186" aria-label="عرض بطاقة السكن"><span>×</span><input type="number" id="resH" value="54" step="0.1" min="30" max="270" aria-label="ارتفاع بطاقة السكن"></div>
+     </fieldset>
+    </div>
+   </div>
+
+   <div class="sheetbox">
+    <h2>معاينة الورقة</h2>
+    <div class="sheets" id="sheets"></div>
+    <div class="dl">
+     <button class="pri" id="pdfC">تحميل PDF للطباعة</button>
+     <button id="pngC">تحميل صورة PNG</button>
+     <button id="prC" hidden>طباعة مباشرة</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===== Photos ===== -->
+ <section id="p-photo" hidden>
+  <div class="grid">
+   <div>
+    <h2>صورة المعاملة</h2>
+    <div class="drop" id="phDrop">
+     <div><b>اضغط هنا أو اسحب صورتك</b>صورة واضحة للوجه، يفضّل أمام جدار فاتح وإضاءة متساوية</div>
+    </div>
+    <div id="phEdit" hidden>
+     <div class="pp">
+      <div>
+       <canvas id="phView" width="413" height="531"></canvas>
+       <div class="seg" role="group" aria-label="الأداة">
+        <button data-mode="move" aria-pressed="true">تحريك</button>
+        <button data-mode="erase" aria-pressed="false">مسح خلفية</button>
+        <button data-mode="restore" aria-pressed="false">إرجاع</button>
+       </div>
+       <div class="rng" id="brushRow" hidden><span>حجم الفرشاة</span><input type="range" id="brush" min="6" max="90" value="28"><output>28</output></div>
+       <div class="row"><button id="undo" disabled>تراجع</button><label><input type="checkbox" id="guide" checked> دليل الوجه</label></div>
+      </div>
+      <div>
+       <div class="stat" id="phStat"></div>
+       <div class="bar" id="phBar" hidden><i></i></div>
+       <label><input type="checkbox" id="phRm" checked> إزالة الخلفية</label>
+       <div class="sw" id="phBg" aria-label="لون الخلفية"></div>
+       <div class="rng"><span>التكبير</span><input type="range" id="phZoom" min="70" max="160" value="100"><output>100</output></div>
+       <div class="rng"><span>الإضاءة</span><input type="range" id="phBr" min="-50" max="50" value="0"><output>0</output></div>
+       <div class="rng"><span>التباين</span><input type="range" id="phCo" min="-50" max="50" value="0"><output>0</output></div>
+       <div class="rng"><span>الحدة</span><input type="range" id="phSh" min="0" max="100" value="35"><output>35</output></div>
+       <label><input type="checkbox" id="phAuto" checked> تحسين تلقائي للألوان</label>
+       <div class="row"><button id="phReframe">إعادة التوسيط</button><button id="phNew">صورة أخرى</button></div>
+      </div>
+     </div>
+    </div>
+    <div class="opts">
+     <fieldset><legend>المقاس</legend>
+      <select id="phSize">
+       <option value="35x45">جواز سفر عراقي 3.5 × 4.5 سم</option>
+       <option value="30x40">معاملات 3 × 4 سم</option>
+       <option value="40x60">4 × 6 سم</option>
+       <option value="50x50">5 × 5 سم</option>
+       <option value="25x30">صغيرة 2.5 × 3 سم</option>
+       <option value="custom">مقاس آخر…</option>
+      </select>
+      <div class="csz" id="phCustom" hidden style="margin-top:8px"><span>ملم</span><input type="number" id="phW" value="35" min="15" max="100" aria-label="العرض"><span>×</span><input type="number" id="phH" value="45" min="15" max="120" aria-label="الارتفاع"></div>
+     </fieldset>
+     <fieldset><legend>عدد الصور</legend>
+      <select id="phCount">
+       <option>4</option><option>6</option><option selected>8</option><option>10</option><option>12</option><option value="max">ملء الورقة</option>
+      </select>
+     </fieldset>
+     <fieldset><legend>الورق</legend>
+      <select id="phPaper">
+       <option value="a4">A4</option>
+       <option value="4x6">ورق صور 10 × 15 سم</option>
+      </select>
+      <label><input type="checkbox" id="phCut" checked> خطوط القص</label>
+     </fieldset>
+    </div>
+   </div>
+   <div class="sheetbox">
+    <h2>معاينة الورقة</h2>
+    <div class="sheets"><canvas id="phSheet" width="840" height="1188"></canvas></div>
+    <p class="note" id="phFit"></p>
+    <div class="dl">
+     <button class="pri" id="pdfP">تحميل PDF للطباعة</button>
+     <button id="pngP">تحميل الورقة PNG</button>
+     <button id="oneP">صورة وحدة JPG</button>
+     <button id="prP" hidden>طباعة مباشرة</button>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<dialog id="ed">
+ <div class="ed">
+  <div>
+   <h3>اسحب النقاط الحمراء لزوايا البطاقة</h3>
+   <div class="edc"><canvas id="edCan"></canvas></div>
+   <div class="row" style="margin-top:10px">
+    <button id="edAuto">كشف تلقائي</button>
+    <button id="edFull">الصورة كاملة</button>
+    <button id="edRot">تدوير 90°</button>
+    <button id="edFlip">قلب 180°</button>
+   </div>
+  </div>
+  <div>
+   <h3>النتيجة</h3>
+   <canvas id="edRes" class="res"></canvas>
+   <label><input type="checkbox" id="edA"> تحسين تلقائي</label>
+   <label><input type="checkbox" id="edW"> تبييض الورق (للمستمسكات الورقية)</label>
+   <div class="rng"><span>الإضاءة</span><input type="range" id="edB" min="-60" max="60" value="0"><output>0</output></div>
+   <div class="rng"><span>التباين</span><input type="range" id="edC" min="-60" max="60" value="0"><output>0</output></div>
+   <div class="rng"><span>الحدة</span><input type="range" id="edS" min="0" max="100" value="40"><output>40</output></div>
+   <div class="row" style="margin-top:14px">
+    <button class="pri" id="edOk">اعتماد</button>
+    <button id="edX">إلغاء</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<input type="file" id="file" accept="image/*" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MM=300/25.4;
+const AW=186,AH=273; // printable area on A4 (12mm margins)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)};
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const tick=()=>new Promise(r=>setTimeout(r,20));
+const STANDALONE=!(window.claude&&window.claude.use);
+
+/* ---------- document types ---------- */
+const TYPES={
+ id:{n:'البطاقة الموحدة',w:85.6,h:54,r:3.18,sides:2,l:['الوجه الأمامي','الوجه الخلفي']},
+ passport:{n:'جواز السفر (صفحة المعلومات)',w:125,h:88,r:0,sides:1,l:['صفحة المعلومات']},
+ a5:{n:'مستمسك ورقي A5 (شهادة جنسية وغيرها)',w:148,h:210,r:0,sides:2,l:['الوجه الأول','الوجه الثاني']},
+ custom:{n:'مقاس مخصص',w:100,h:70,r:0,sides:2,l:['الوجه الأول','الوجه الثاني']},
+ res:{n:'بطاقة السكن',r:3.18,sides:2,l:['الوجه الأمامي','الوجه الخلفي']}
+};
+
+/* ---------- saved settings ---------- */
+const opt={lay:'row',gray:false,cut:true,round:true,resOn:false,resSep:false,resW:85.6,resH:54,copies:1,wm:false,wmText:'نسخة لأغراض المعاملة فقط',wmOp:30,phOn:false,phN:4};
+const pset={size:'35x45',w:35,h:45,count:'8',paper:'a4',cut:true,bg:'#ffffff',guide:true};
+const KEY='iqprint.v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(opt,s.opt||{});Object.assign(pset,s.pset||{})}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({opt,pset}))}catch(e){}};
+
+function sizeFor(o){const t=TYPES[o.type];if(o.type==='res')return {w:opt.resW,h:opt.resH};if(o.type==='custom')return {w:o.cw||100,h:o.ch||70};return {w:t.w,h:t.h}}
+
+/* ---------- tabs ---------- */
+$$('nav button').forEach(b=>b.onclick=()=>{
+ $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ $('#p-cards').hidden=b.dataset.tab!=='cards';$('#p-photo').hidden=b.dataset.tab!=='photo';
+ if(b.dataset.tab==='photo')drawPhoto();else drawSheets();
+});
+
+/* ---------- image loading ---------- */
+async function loadFile(file,max=2600){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=cnv(img.naturalWidth*s,img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
+ }finally{URL.revokeObjectURL(url)}
+}
+
+/* ---------- card detection ---------- */
+function prep(src){
+ const s=Math.min(1,480/Math.max(src.width,src.height));
+ const w=Math.round(src.width*s),h=Math.round(src.height*s);
+ const c=cnv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);
+ return {s,w,h,p:x.getImageData(0,0,w,h).data};
+}
+function otsu(hist,tot){let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=30;
+ for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=t*hist[t];const v=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(v>best){best=v;th=t}}return th}
+function colorMask({w,h,p}){
+ const br=[[],[],[]];const add=k=>{br[0].push(p[k]);br[1].push(p[k+1]);br[2].push(p[k+2])};
+ for(let i=0;i<w;i++)for(const j of [0,1,h-2,h-1])add((j*w+i)*4);
+ for(let j=0;j<h;j++)for(const i of [0,1,w-2,w-1])add((j*w+i)*4);
+ const bg=br.map(a=>{a.sort((m,n)=>m-n);return a[a.length>>1]});
+ const d=new Uint8Array(w*h),hist=new Array(256).fill(0);
+ for(let i=0;i<w*h;i++){const k=i*4;const v=Math.min(255,Math.hypot(p[k]-bg[0],p[k+1]-bg[1],p[k+2]-bg[2])*1.3)|0;d[i]=v;hist[v]++}
+ const th=Math.max(otsu(hist,w*h),16),m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=d[i]>th?1:0;return m;
+}
+function edgeMask({w,h,p}){
+ const g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;
+ const e=new Uint8Array(w*h),hist=new Array(256).fill(0);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x;
+  const gx=g[k-w+1]+2*g[k+1]+g[k+w+1]-g[k-w-1]-2*g[k-1]-g[k+w-1],gy=g[k+w-1]+2*g[k+w]+g[k+w+1]-g[k-w-1]-2*g[k-w]-g[k-w+1];
+  const v=Math.min(255,Math.hypot(gx,gy)/4)|0;e[k]=v;hist[v]++}
+ const th=Math.max(otsu(hist,w*h),10),m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=e[i]>th?1:0;return m;
+}
+function dilate(m,w,h,it){for(;it>0;it--){const n=new Uint8Array(w*h);for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;n[k]=m[k]|m[k-1]|m[k+1]|m[k-w]|m[k+w]}m=n}return m}
+function comps(m,w,h){
+ const lab=new Uint8Array(w*h),st=[],out=[];
+ for(let i=0;i<w*h;i++){if(!m[i]||lab[i])continue;let n=0;const c={tl:[0,0,1e9],tr:[0,0,-1e9],br:[0,0,-1e9],bl:[0,0,1e9]};st.push(i);lab[i]=1;
+  while(st.length){const k=st.pop();n++;const x=k%w,y=(k/w)|0,a=x+y,b=x-y;
+   if(a<c.tl[2])c.tl=[x,y,a];if(a>c.br[2])c.br=[x,y,a];if(b>c.tr[2])c.tr=[x,y,b];if(b<c.bl[2])c.bl=[x,y,b];
+   if(x>0&&m[k-1]&&!lab[k-1]){lab[k-1]=1;st.push(k-1)}if(x<w-1&&m[k+1]&&!lab[k+1]){lab[k+1]=1;st.push(k+1)}
+   if(y>0&&m[k-w]&&!lab[k-w]){lab[k-w]=1;st.push(k-w)}if(y<h-1&&m[k+w]&&!lab[k+w]){lab[k+w]=1;st.push(k+w)}}
+  c.n=n;out.push(c)}
+ return out.sort((a,b)=>b.n-a.n).slice(0,4);
+}
+const qArea=q=>Math.abs(q.reduce((s,p,i)=>{const n=q[(i+1)%4];return s+p[0]*n[1]-n[0]*p[1]},0))/2;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function toQuad(c,s,landscape){
+ const v=[c.tl,c.tr,c.br,c.bl],cx=v.reduce((a,p)=>a+p[0],0)/4,cy=v.reduce((a,p)=>a+p[1],0)/4;
+ let q=v.map(p=>{const dx=cx-p[0],dy=cy-p[1],k=3/(Math.hypot(dx,dy)||1);return [(p[0]+dx*k)/s,(p[1]+dy*k)/s]});
+ const wide=dist(q[0],q[1])+dist(q[3],q[2])>=dist(q[0],q[3])+dist(q[1],q[2]);
+ if(wide!==landscape)q=[q[3],q[0],q[1],q[2]];
+ return q;
+}
+const fullQuad=s=>[[0,0],[s.width,0],[s.width,s.height],[0,s.height]];
+function detectQuad(src,landscape=true){
+ const P=prep(src),A=P.w*P.h;
+ for(const mk of [colorMask,edgeMask]){
+  const c=comps(dilate(mk(P),P.w,P.h,2),P.w,P.h)[0];
+  if(c){const fa=qArea(toQuad(c,1,landscape))/A;if(fa>0.1&&fa<0.95)return toQuad(c,P.s,landscape)}
+ }
+ return fullQuad(src);
+}
+function detectTwo(src,landscape=true){
+ const P=prep(src),A=P.w*P.h;
+ for(const mk of [colorMask,edgeMask]){
+  const cs=comps(dilate(mk(P),P.w,P.h,2),P.w,P.h);
+  if(cs.length<2||cs[1].n<cs[0].n*.35)continue;
+  const q=cs.slice(0,2).map(c=>toQuad(c,1,landscape));
+  if(q.some(x=>qArea(x)/A<0.04))continue;
+  const ctr=x=>[x.reduce((a,p)=>a+p[0],0)/4,x.reduce((a,p)=>a+p[1],0)/4];
+  const [a,b]=[ctr(q[0]),ctr(q[1])];
+  const order=Math.abs(a[1]-b[1])>Math.abs(a[0]-b[0])?(a[1]<b[1]?[0,1]:[1,0]):(a[0]>b[0]?[0,1]:[1,0]);
+  return order.map(i=>toQuad(cs[i],P.s,landscape));
+ }
+ return null;
+}
+
+/* ---------- perspective warp ---------- */
+function homography(dst,src){
+ const A=[],B=[];
+ for(let i=0;i<4;i++){const [u,v]=dst[i],[x,y]=src[i];A.push([u,v,1,0,0,0,-u*x,-v*x]);B.push(x);A.push([0,0,0,u,v,1,-u*y,-v*y]);B.push(y)}
+ for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  [A[c],A[p]]=[A[p],A[c]];[B[c],B[p]]=[B[p],B[c]];
+  for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c]}}
+ return B.map((b,i)=>b/A[i][i]);
+}
+const pixCache=new WeakMap();
+function pixels(src){let d=pixCache.get(src);if(!d){d=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,src.width,src.height).data;pixCache.set(src,d)}return d}
+function warp(src,q,W,H){
+ const hm=homography([[0,0],[W,0],[W,H],[0,H]],q),sw=src.width,sh=src.height,sp=pixels(src);
+ const out=cnv(W,H),oc=out.getContext('2d'),od=oc.createImageData(W,H),o=od.data;
+ for(let v=0;v<H;v++)for(let u=0;u<W;u++){
+  const z=hm[6]*u+hm[7]*v+1,x=(hm[0]*u+hm[1]*v+hm[2])/z,y=(hm[3]*u+hm[4]*v+hm[5])/z;
+  const x0=clamp(Math.floor(x),0,sw-2),y0=clamp(Math.floor(y),0,sh-2),fx=clamp(x-x0,0,1),fy=clamp(y-y0,0,1);
+  const k=(y0*sw+x0)*4,k2=k+sw*4,ok=(v*W+u)*4;
+  for(let c=0;c<3;c++)o[ok+c]=(sp[k+c]*(1-fx)+sp[k+4+c]*fx)*(1-fy)+(sp[k2+c]*(1-fx)+sp[k2+4+c]*fx)*fy;
+  o[ok+3]=255}
+ oc.putImageData(od,0,0);return out;
+}
+
+/* ---------- enhancement ---------- */
+function enhance(c,a,gray){
+ const ctx=c.getContext('2d',{willReadFrequently:true});const W=c.width,H=c.height;
+ const im=ctx.getImageData(0,0,W,H),p=im.data;
+ let lo=0,hi=255;
+ if(a.auto){const h=new Array(256).fill(0);for(let i=0;i<p.length;i+=16)h[(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0]++;
+  const n=p.length/16;let s=0;for(let i=0;i<256;i++){s+=h[i];if(s>n*.01){lo=i;break}}
+  s=0;for(let i=255;i>=0;i--){s+=h[i];if(s>n*.01){hi=i;break}}
+  if(hi-lo<40){lo=0;hi=255}lo=Math.min(lo,35)*.6;hi=255-(255-Math.max(hi,195))*.6}
+ const cf=259*(a.c*2.55+255)/(255*(259-a.c*2.55)),b=a.b*2.2,k=255/(hi-lo),lut=new Uint8ClampedArray(256);
+ for(let i=0;i<256;i++)lut[i]=cf*((i-lo)*k-128)+128+b;
+ for(let i=0;i<p.length;i+=4){
+  if(gray){const g=lut[(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0];p[i]=p[i+1]=p[i+2]=g}
+  else{p[i]=lut[p[i]];p[i+1]=lut[p[i+1]];p[i+2]=lut[p[i+2]]}
+  if(a.w){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11,f=clamp((l-140)/70,0,1);if(f>0){p[i]+=(255-p[i])*f;p[i+1]+=(255-p[i+1])*f;p[i+2]+=(255-p[i+2])*f}}}
+ const amt=(a.s||0)/100*1.6;
+ if(amt>0){const src=new Uint8ClampedArray(p),t=new Float32Array(p.length);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,l=x?i-4:i,r=x<W-1?i+4:i;for(let c=0;c<3;c++)t[i+c]=(src[l+c]+src[i+c]+src[r+c])/3}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,u=y?i-W*4:i,d=y<H-1?i+W*4:i;for(let c=0;c<3;c++){const bl=(t[u+c]+t[i+c]+t[d+c])/3;p[i+c]=src[i+c]+amt*(src[i+c]-bl)}}}
+ ctx.putImageData(im,0,0);return c;
+}
+
+/* ---------- entries ---------- */
+let pid=0;
+const newEntry=(n,type='id')=>({id:++pid,name:n,type,cw:100,ch:70,front:null,back:null});
+const people=[newEntry('صاحب البطاقة')];
+const res={id:'res',name:'بطاقة السكن',type:'res',front:null,back:null};
+
+function processCard(card){
+ const sz=sizeFor(card.own),out=warp(card.src,card.q,Math.round(sz.w*MM),Math.round(sz.h*MM));
+ card.out=enhance(out,card.adj,opt.gray);
+ const t=cnv(out.width*.4,out.height*.4);t.getContext('2d').drawImage(card.out,0,0,t.width,t.height);
+ card.thumb=t.toDataURL('image/jpeg',.8);
+}
+const landOf=o=>{const s=sizeFor(o);return s.w>=s.h};
+function makeCard(src,q,own){const c={own,src,q,adj:{auto:true,b:0,c:0,s:40,w:own.type==='a5'}};processCard(c);return c}
+
+/* ---------- card UI ---------- */
+function slotHTML(o,side,label){
+ const card=o[side],key=o.id+':'+side,sz=sizeFor(o),ar=`aspect-ratio:${sz.w}/${sz.h}`;
+ if(!card)return `<div class="slot" style="${ar}" data-k="${key}" tabindex="0" role="button"><div><b>${label}</b>اضغط أو اسحب الصورة</div></div>`;
+ return `<div class="slot" style="${ar}" data-k="${key}"><img src="${card.thumb}" alt="${label}"><div class="acts"><button data-ed="${key}">تعديل</button><button data-rm="${key}">حذف</button></div></div>`;
+}
+function entryHTML(o,removable){
+ const t=TYPES[o.type],two=t.sides===2;
+ const head=o.type==='res'?`<b style="flex:1">بطاقة السكن</b>`:
+  `<input data-name="${o.id}" value="${esc(o.name)}" aria-label="الاسم">
+   <select data-type="${o.id}" aria-label="نوع المستمسك">${['id','passport','a5','custom'].map(k=>`<option value="${k}"${k===o.type?' selected':''}>${TYPES[k].n}</option>`).join('')}</select>
+   ${removable?`<button class="x" data-del="${o.id}">إزالة</button>`:''}
+   ${o.type==='custom'?`<div class="csz"><span>المقاس ملم</span><input type="number" data-cw="${o.id}" value="${o.cw}" min="20" max="${AW}" aria-label="العرض"><span>×</span><input type="number" data-ch="${o.id}" value="${o.ch}" min="20" max="${AH}" aria-label="الارتفاع"></div>`:''}`;
+ return `<div class="person"><div class="phead">${head}</div>
+  <div class="slots${two?'':' one'}">${slotHTML(o,'front',t.l[0])}${two?slotHTML(o,'back',t.l[1]):''}</div>
+  ${two?`<div class="pacts"><button data-both="${o.id}">صورة بيها الوجهين (سكانر)</button>${o.front||o.back?`<button data-swap="${o.id}">تبديل الوجهين</button>`:''}</div>`:''}</div>`;
+}
+function renderPeople(){
+ $('#people').innerHTML=people.map(p=>entryHTML(p,people.length>1)).join('');
+ $('#resBox').hidden=!opt.resOn;$('#resOpts').hidden=!opt.resOn;
+ $('#resBox').innerHTML=opt.resOn?entryHTML(res,false):'';
+ drawSheets();
+}
+const getEntry=id=>id==='res'?res:people.find(p=>p.id==id);
+function getRef(key){const [a,side]=key.split(':');return {o:getEntry(a),side}}
+let pending=null;
+function pick(target,multi=false){pending=target;const f=$('#file');f.multiple=multi;f.value='';f.click()}
+async function handleFile(file,key){
+ if(!file||!file.type.startsWith('image/')){toast('اختر ملف صورة (JPG أو PNG)');return}
+ const r=getRef(key);if(!r.o)return;
+ const el=document.querySelector(`.slot[data-k="${key}"]`);el&&el.classList.add('busy');await tick();
+ try{const src=await loadFile(file);r.o[r.side]=makeCard(src,detectQuad(src,landOf(r.o)),r.o)}catch(e){console.error(e);toast('تعذر قراءة الصورة، جرّب صورة أخرى')}
+ renderPeople();
+}
+async function handleBoth(file,id){
+ const o=getEntry(id);if(!o||!file)return;
+ toast('جاري البحث عن الوجهين…');await tick();
+ try{
+  const src=await loadFile(file,3200),qs=detectTwo(src,landOf(o));
+  if(qs){o.front=makeCard(src,qs[0],o);o.back=makeCard(src,qs[1],o);toast('تم فصل الوجهين. إذا انعكسوا اضغط «تبديل الوجهين»')}
+  else{o.front=makeCard(src,detectQuad(src,landOf(o)),o);toast('ما لكيت وجهين منفصلين بوضوح، انحطت كوجه أمامي. اترك فراغ بين الوجهين بالسكانر')}
+ }catch(e){console.error(e);toast('تعذر قراءة الصورة')}
+ renderPeople();
+}
+async function handleBulk(files){
+ files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;
+ const slots=()=>{const s=[];people.forEach(p=>{s.push([p,'front']);if(TYPES[p.type].sides===2)s.push([p,'back'])});return s.filter(([p,k])=>!p[k])};
+ for(let i=0;i<files.length;i++){
+  toast(`جاري معالجة الصورة ${i+1} من ${files.length}…`);await tick();
+  let free=slots();if(!free.length){people.push(newEntry('فرد '+(people.length+1)));free=slots()}
+  const [o,k]=free[0];
+  try{const src=await loadFile(files[i]);o[k]=makeCard(src,detectQuad(src,landOf(o)),o)}catch(e){console.error(e)}
+  renderPeople();
+ }
+ toast(`تمت إضافة ${files.length} صور. تأكد إن كل وجه بمكانه الصحيح`);
+}
+const area=$('#p-cards');
+area.addEventListener('click',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.ed){openEditor(d.ed);return}
+ if(d.rm){const r=getRef(d.rm);r.o[r.side]=null;renderPeople();return}
+ if(d.del){people.splice(people.findIndex(p=>p.id==d.del),1);renderPeople();return}
+ if(d.both){pick('both:'+d.both);return}
+ if(d.swap){const o=getEntry(d.swap);[o.front,o.back]=[o.back,o.front];renderPeople();return}
+ const s=t.closest('.slot');if(s&&!t.closest('button'))pick(s.dataset.k);
+});
+area.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&e.target===s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(s.dataset.k)}});
+area.addEventListener('input',e=>{const id=e.target.dataset.name;if(id){getEntry(id).name=e.target.value;drawSheets()}});
+area.addEventListener('change',e=>{
+ const d=e.target.dataset;
+ if(d.type){const o=getEntry(d.type);o.type=e.target.value;if(TYPES[o.type].sides===1)o.back=null;[o.front,o.back].filter(Boolean).forEach(c=>{c.q=detectQuad(c.src,landOf(o));c.adj.w=o.type==='a5';processCard(c)});renderPeople()}
+ if(d.cw||d.ch){const o=getEntry(d.cw||d.ch);if(d.cw)o.cw=clamp(+e.target.value||100,20,AW);else o.ch=clamp(+e.target.value||70,20,AH);[o.front,o.back].filter(Boolean).forEach(processCard);renderPeople()}
+});
+area.addEventListener('dragover',e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('drag')}});
+area.addEventListener('dragleave',e=>{const s=e.target.closest('.slot');s&&s.classList.remove('drag')});
+area.addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();s.classList.remove('drag');
+ if(e.dataTransfer.files.length>1)handleBulk(e.dataTransfer.files);else handleFile(e.dataTransfer.files[0],s.dataset.k)});
+$('#file').onchange=e=>{const fs=e.target.files;if(!fs.length)return;
+ if(pending==='photo')loadPhoto(fs[0]);else if(pending==='bulk')handleBulk(fs);else if(pending&&pending.startsWith('both:'))handleBoth(fs[0],pending.slice(5));else if(pending)handleFile(fs[0],pending)};
+$('#bulkBtn').onclick=()=>pick('bulk',true);
+$('#addP').onclick=()=>{people.push(newEntry('فرد '+(people.length+1)));renderPeople()};
+const allCards=()=>[...people.flatMap(p=>[p.front,p.back]),res.front,res.back].filter(Boolean);
+
+/* settings controls */
+const bindR=(name,fn)=>$$(`input[name=${name}]`).forEach(r=>r.onchange=()=>{fn(r.value);persist();drawSheets()});
+bindR('lay',v=>opt.lay=v);
+bindR('rsep',v=>opt.resSep=v==='sep');
+$$('input[name=clr]').forEach(r=>r.onchange=()=>{opt.gray=r.value==='gray';persist();allCards().forEach(processCard);renderPeople()});
+const bindC=(id,k)=>$('#'+id).onchange=e=>{opt[k]=e.target.checked;persist();drawSheets()};
+bindC('cut','cut');bindC('round','round');bindC('wm','wm');bindC('phOn','phOn');
+$('#resOn').onchange=e=>{opt.resOn=e.target.checked;persist();renderPeople()};
+$('#copies').onchange=e=>{opt.copies=+e.target.value;persist();drawSheets()};
+$('#phN').onchange=e=>{opt.phN=+e.target.value;persist();drawSheets()};
+$('#wmText').oninput=e=>{opt.wmText=e.target.value;persist();drawSheets()};
+$('#wmOp').oninput=e=>{opt.wmOp=+e.target.value;e.target.nextElementSibling.value=e.target.value;persist();drawSheets()};
+['resW','resH'].forEach(id=>$('#'+id).onchange=e=>{opt[id]=clamp(+e.target.value||54,30,id==='resW'?AW:AH);persist();[res.front,res.back].filter(Boolean).forEach(processCard);renderPeople()});
+function applyOpt(){
+ $$('input[name=lay]').forEach(r=>r.checked=r.value===opt.lay);
+ $$('input[name=clr]').forEach(r=>r.checked=(r.value==='gray')===opt.gray);
+ $$('input[name=rsep]').forEach(r=>r.checked=(r.value==='sep')===opt.resSep);
+ ['cut','round','wm','phOn','resOn'].forEach(k=>$('#'+k).checked=opt[k]);
+ $('#copies').value=opt.copies;$('#phN').value=opt.phN;$('#wmText').value=opt.wmText;$('#wmOp').value=opt.wmOp;$('#wmOp').nextElementSibling.value=opt.wmOp;
+ $('#resW').value=opt.resW;$('#resH').value=opt.resH;
+}
+
+/* ---------- layout ---------- */
+function blocks(final){
+ const out=[],g=3;
+ const add=(o,label,brk)=>{
+  const t=TYPES[o.type],sz=sizeFor(o);
+  const sl=[[o.front,label+' — '+t.l[0]]];if(t.sides===2)sl.push([o.back,label+' — '+t.l[1]]);
+  const use=sl.filter(s=>!final||s[0]);if(!use.length)return;
+  const n=use.length,rw=n*sz.w+(n-1)*g,ch=n*sz.h+(n-1)*g;
+  let mode=opt.lay==='row'?(rw<=AW?'row':ch<=AH?'col':'single'):(ch<=AH?'col':rw<=AW?'row':'single');
+  if(n===1)mode='row';
+  const it=(s,x,y)=>({card:s[0],label:s[1],x,y,w:sz.w,h:sz.h,r:t.r});
+  if(mode==='single')use.forEach((s,i)=>out.push({w:sz.w,h:sz.h,items:[it(s,0,0)],brk:brk&&!i}));
+  else out.push({w:mode==='row'?rw:sz.w,h:mode==='row'?sz.h:ch,items:use.map((s,i)=>it(s,mode==='row'?i*(sz.w+g):0,mode==='row'?0:i*(sz.h+g))),brk});
+ };
+ for(let c=0;c<opt.copies;c++){
+  people.forEach(p=>add(p,p.name||'',false));
+  if(opt.resOn)add(res,'السكن',opt.resSep&&c===0);
+ }
+ if(opt.phOn&&(!final||ph.src)){
+  const img=ph.src?renderPhoto():null,[w,h]=ph.size,cols=Math.max(1,Math.floor((AW+g)/(w+g)));
+  for(let i=0;i<opt.phN;i+=cols){const n=Math.min(cols,opt.phN-i);
+   out.push({w:n*w+(n-1)*g,h,items:Array.from({length:n},(_,j)=>({img,label:'صورة',x:j*(w+g),y:0,w,h,r:0}))})}
+ }
+ return out;
+}
+function pack(bl,PW=210,PH=297,M=12,G=8){
+ const pages=[];let page,row,y;
+ const np=()=>{page=[];pages.push(page);y=M;row=null};np();
+ for(const b of bl){
+  if(b.brk&&page.length)np();
+  if(!row||row.w+G+b.w>PW-2*M){
+   if(row)y+=row.h+G;
+   if(y+b.h>PH-M&&page.length)np();
+   row={bs:[],w:-G,h:0,y};page.push(row);
+  }
+  row.bs.push(b);row.w+=G+b.w;row.h=Math.max(row.h,b.h);
+ }
+ return pages.filter(p=>p.length).map(rows=>{const items=[];rows.forEach(r=>{let x=(PW-r.w)/2;r.bs.forEach(b=>{b.items.forEach(it=>items.push({...it,x:x+it.x,y:r.y+it.y}));x+=b.w+G})});return items});
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();if(!r){ctx.rect(x,y,w,h);return}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function watermark(ctx,x,y,w,h,s){
+ const txt=(opt.wmText||'').trim();if(!txt)return;
+ ctx.save();rr(ctx,x,y,w,h,0);ctx.clip();ctx.translate(x+w/2,y+h/2);ctx.rotate(-Math.atan2(h,w)*.75);
+ ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+ let fs=Math.min(h*.13,9*s);ctx.font=`700 ${fs}px "IBM Plex Sans Arabic",Tahoma`;
+ const tw=ctx.measureText(txt).width,maxW=Math.hypot(w,h)*.8;if(tw>maxW){fs*=maxW/tw;ctx.font=`700 ${fs}px "IBM Plex Sans Arabic",Tahoma`}
+ ctx.fillStyle=`rgba(60,60,60,${opt.wmOp/100})`;ctx.fillText(txt,0,0);ctx.restore();
+}
+function drawPage(c,items,s,final){
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+ for(const it of items){
+  const x=it.x*s,y=it.y*s,w=it.w*s,h=it.h*s,r=opt.round&&it.r?it.r*s:0,src=it.card?it.card.out:it.img;
+  if(src){ctx.save();rr(ctx,x,y,w,h,r);ctx.clip();ctx.drawImage(src,x,y,w,h);ctx.restore();
+   if(it.card&&opt.wm)watermark(ctx,x,y,w,h,s);
+   if(opt.cut){ctx.strokeStyle='#8a8a8a';ctx.lineWidth=Math.max(1,.2*s);rr(ctx,x,y,w,h,r);ctx.stroke()}}
+  else if(!final){ctx.strokeStyle='#b5b5b5';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);rr(ctx,x,y,w,h,r);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#9a9a9a';ctx.font=`${Math.min(3.4*s,w/8)}px "IBM Plex Sans Arabic",Tahoma`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(it.label,x+w/2,y+h/2)}
+ }
+}
+let shT;
+function drawSheets(){clearTimeout(shT);shT=setTimeout(()=>{
+ const pages=pack(blocks(false)),box=$('#sheets');box.innerHTML='';
+ pages.forEach((items,i)=>{const c=cnv(210*4,297*4);drawPage(c,items,4,false);box.append(c);
+  if(pages.length>1){const p=document.createElement('div');p.className='pg';p.textContent='ورقة '+(i+1)+' من '+pages.length;box.append(p)}});
+},40)}
+
+/* ---------- output ---------- */
+let dlP=null;
+async function save(name,blob){
+ try{
+  if(!STANDALONE){dlP=dlP||window.claude.use('downloads');const d=await dlP;
+   if(d){await d.save({filename:name,data:blob});toast('تم الحفظ');return}
+   toast('التحميل غير متاح هنا. افتح الصفحة في المتصفح لتحميل الملف');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ }catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'هذا التطبيق لا يحفظ الملفات، افتح الصفحة من المتصفح':'لم يتم الحفظ، حاول مرة ثانية')}
+}
+const toBlob=(c,t='image/png',q)=>new Promise(r=>c.toBlob(r,t,q));
+function pdfFrom(canvases,[W,H]){
+ if(!window.jspdf){toast('مكتبة PDF لم تُحمّل بعد، أعد المحاولة');return null}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:[W,H],orientation:'p',compress:true});
+ canvases.forEach((c,i)=>{if(i)doc.addPage([W,H],'p');doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,H,undefined,'FAST')});
+ return doc.output('blob');
+}
+function printPages(canvases,[W,H]){
+ const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;inset:0';document.body.append(f);
+ const d=f.contentDocument;d.open();
+ d.write(`<!DOCTYPE html><html><head><style>@page{size:${W}mm ${H}mm;margin:0}body{margin:0}img{width:${W}mm;height:${H}mm;display:block;break-after:page}</style></head><body>${canvases.map(c=>`<img src="${c.toDataURL('image/jpeg',.93)}">`).join('')}</body></html>`);d.close();
+ setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('الطباعة غير متاحة، حمّل PDF')}setTimeout(()=>f.remove(),60000)},600);
+}
+function finalPages(){
+ const pages=pack(blocks(true));
+ if(!pages.length){toast('ارفع صورة بطاقة وحدة على الأقل');return null}
+ return pages.map(items=>{const c=cnv(210*MM,297*MM);drawPage(c,items,MM,true);return c});
+}
+$('#pdfC').onclick=async()=>{const p=finalPages();if(!p)return;const b=pdfFrom(p,[210,297]);b&&save('البطاقات-للطباعة.pdf',b)};
+$('#pngC').onclick=async()=>{const p=finalPages();if(!p)return;for(let i=0;i<p.length;i++)await save(`البطاقات-ورقة-${i+1}.png`,await toBlob(p[i]))};
+$('#prC').onclick=()=>{const p=finalPages();p&&printPages(p,[210,297])};
+
+/* ---------- corner editor ---------- */
+let ed=null;
+const edCan=$('#edCan'),edRes=$('#edRes');
+const edSl=[['edB','b'],['edC','c'],['edS','s']];
+function openEditor(key){
+ const r=getRef(key),card=r.o[r.side];if(!card)return;
+ ed={card,q:card.q.map(p=>[...p]),adj:{...card.adj},drag:-1};
+ const s=Math.min(1,1400/Math.max(card.src.width,card.src.height));ed.s=s;
+ edCan.width=card.src.width*s;edCan.height=card.src.height*s;
+ const sz=sizeFor(card.own),f=Math.min(6,900/Math.max(sz.w,sz.h));ed.pw=Math.round(sz.w*f);ed.ph=Math.round(sz.h*f);
+ const ps=Math.min(1,900/Math.max(card.src.width,card.src.height));ed.ps=ps;ed.small=cnv(card.src.width*ps,card.src.height*ps);ed.small.getContext('2d').drawImage(card.src,0,0,ed.small.width,ed.small.height);
+ $('#edA').checked=ed.adj.auto;$('#edW').checked=!!ed.adj.w;
+ edSl.forEach(([id,k])=>{$('#'+id).value=ed.adj[k];$('#'+id).nextElementSibling.value=ed.adj[k]});
+ $('#ed').showModal();edDraw();edPrev();
+}
+function edDraw(){
+ const ctx=edCan.getContext('2d'),s=ed.s;ctx.drawImage(ed.card.src,0,0,edCan.width,edCan.height);
+ const path=()=>{ctx.beginPath();ed.q.forEach((p,i)=>i?ctx.lineTo(p[0]*s,p[1]*s):ctx.moveTo(p[0]*s,p[1]*s));ctx.closePath()};
+ ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.rect(0,0,edCan.width,edCan.height);ed.q.forEach((p,i)=>i?ctx.lineTo(p[0]*s,p[1]*s):ctx.moveTo(p[0]*s,p[1]*s));ctx.closePath();ctx.fill('evenodd');
+ ctx.strokeStyle='#ff2d48';ctx.lineWidth=Math.max(2,edCan.width/400);path();ctx.stroke();
+ const R=Math.max(10,edCan.width/60);
+ ed.q.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0]*s,p[1]*s,R,0,7);ctx.fillStyle=i===0?'#fff':'#ff2d48';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=i===0?'#ff2d48':'#fff';ctx.stroke()});
+}
+let pvT;
+function edPrev(){clearTimeout(pvT);pvT=setTimeout(()=>{if(!ed)return;const q=ed.q.map(p=>[p[0]*ed.ps,p[1]*ed.ps]);const o=enhance(warp(ed.small,q,ed.pw,ed.ph),ed.adj,opt.gray);edRes.width=o.width;edRes.height=o.height;edRes.getContext('2d').drawImage(o,0,0)},60)}
+const edPt=e=>{const r=edCan.getBoundingClientRect();return [(e.clientX-r.left)/r.width*edCan.width/ed.s,(e.clientY-r.top)/r.height*edCan.height/ed.s]};
+edCan.addEventListener('pointerdown',e=>{const p=edPt(e);let b=-1,bd=1e9;ed.q.forEach((q,i)=>{const d=dist(q,p);if(d<bd){bd=d;b=i}});
+ if(bd<Math.max(ed.card.src.width,ed.card.src.height)*0.12){ed.drag=b;edCan.setPointerCapture(e.pointerId)}});
+edCan.addEventListener('pointermove',e=>{if(ed&&ed.drag>=0){const p=edPt(e);ed.q[ed.drag]=[clamp(p[0],0,ed.card.src.width),clamp(p[1],0,ed.card.src.height)];edDraw();edPrev()}});
+edCan.addEventListener('pointerup',()=>{if(ed)ed.drag=-1});
+const edSet=q=>{ed.q=q;edDraw();edPrev()};
+$('#edAuto').onclick=()=>edSet(detectQuad(ed.card.src,landOf(ed.card.own)));
+$('#edFull').onclick=()=>edSet(fullQuad(ed.card.src));
+$('#edRot').onclick=()=>edSet([ed.q[3],ed.q[0],ed.q[1],ed.q[2]]);
+$('#edFlip').onclick=()=>edSet([ed.q[2],ed.q[3],ed.q[0],ed.q[1]]);
+$('#edA').onchange=e=>{ed.adj.auto=e.target.checked;edPrev()};
+$('#edW').onchange=e=>{ed.adj.w=e.target.checked;edPrev()};
+edSl.forEach(([id,k])=>$('#'+id).oninput=e=>{ed.adj[k]=+e.target.value;e.target.nextElementSibling.value=e.target.value;edPrev()});
+$('#edX').onclick=()=>{$('#ed').close();ed=null};
+$('#edOk').onclick=()=>{ed.card.q=ed.q;ed.card.adj=ed.adj;processCard(ed.card);$('#ed').close();ed=null;renderPeople()};
+
+/* ===================== PHOTOS ===================== */
+const ph={src:null,adjC:null,mask:null,cut:null,head:null,rm:true,zoom:1,dx:0,dy:0,a:{auto:true,b:0,c:0,s:35},size:[35,45],mode:'move',brush:28,undo:[],tf:null,cur:null};
+const BGS=[['#ffffff','أبيض'],['#dfe9f5','أزرق فاتح'],['#ececec','رمادي فاتح']];
+const renderBg=()=>{$('#phBg').innerHTML=BGS.map(([c,n])=>`<button style="background:${c}" data-bg="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===pset.bg}"></button>`).join('')};
+$('#phBg').onclick=e=>{const c=e.target.dataset.bg;if(!c)return;pset.bg=c;persist();renderBg();drawPhoto()};
+const drop=$('#phDrop');
+drop.onclick=()=>pick('photo');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');loadPhoto(e.dataTransfer.files[0])};
+$('#phNew').onclick=()=>pick('photo');
+const stat=(m,pct)=>{$('#phStat').textContent=m;$('#phBar').hidden=pct==null;if(pct!=null)$('#phBar i').style.width=pct+'%'};
+
+let segP=null;
+function getSeg(){
+ if(segP)return segP;
+ segP=(async()=>{
+  const base=new URL('./',document.baseURI).href;
+  stat('جاري تحميل نموذج إزالة الخلفية…',0);
+  const r=await fetch(base+'mp/selfie.b64.txt');if(!r.ok)throw new Error('model');
+  const total=21829116,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;stat(`جاري تحميل نموذج إزالة الخلفية (مرة وحدة)… ${(got/1048576).toFixed(1)} من ${(total/1048576).toFixed(1)} م.ب`,Math.min(100,got/total*100))}
+  const txt=new Uint8Array(got);let o=0;for(const p of parts){txt.set(p,o);o+=p.length}
+  const bin=atob(new TextDecoder().decode(txt).trim()),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  stat('تهيئة النموذج…',100);
+  const v=await import(base+'mp/vision_bundle.js');
+  const fs=await v.FilesetResolver.forVisionTasks(base+'mp/wasm');
+  return v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});
+ })();
+ segP.catch(()=>{segP=null});
+ return segP;
+}
+async function loadPhoto(file){
+ if(!file||!file.type.startsWith('image/')){toast('اختر ملف صورة');return}
+ try{ph.src=await loadFile(file,1800)}catch(e){toast('تعذر قراءة الصورة');return}
+ drop.hidden=true;$('#phEdit').hidden=false;
+ ph.zoom=1;ph.dx=ph.dy=0;setZoomUI();
+ ph.mask=null;ph.head=null;ph.cut=null;ph.adjC=null;ph.undo=[];$('#undo').disabled=true;
+ frame();drawPhoto();
+ if(ph.rm)await segment();
+}
+async function segment(){
+ try{
+  const seg=await getSeg();stat('جاري إزالة الخلفية…');await tick();
+  const s=Math.min(1,1024/Math.max(ph.src.width,ph.src.height)),small=cnv(ph.src.width*s,ph.src.height*s);small.getContext('2d').drawImage(ph.src,0,0,small.width,small.height);
+  const r=seg.segment(small),ms=r.confidenceMasks,W=ms[0].width,H=ms[0].height;
+  const bg=ms[0].getAsFloat32Array().slice(),hair=ms[1].getAsFloat32Array().slice(),face=ms[3].getAsFloat32Array().slice();
+  ms.forEach(m=>m.close());
+  const mc=cnv(W,H),mx=mc.getContext('2d'),md=mx.createImageData(W,H);
+  let top=1e9,chin=-1,fn=0,fl=1e9,fr=-1;
+  for(let i=0;i<W*H;i++){const a=clamp((1-bg[i]-.25)/.5,0,1);md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=a*255;
+   const x=i%W,y=(i/W)|0;
+   if(face[i]>.5){fn++;if(y>chin)chin=y;if(y<top)top=y;if(x<fl)fl=x;if(x>fr)fr=x}
+   if(hair[i]>.5&&y<top)top=y}
+  mx.putImageData(md,0,0);ph.mask=mc;ph.undo=[];$('#undo').disabled=true;
+  if(fn>50){const k=ph.src.width/W;ph.head={top:top*k,chin:chin*k,cx:(fl+fr)/2*k};stat('تمت إزالة الخلفية وتوسيط الوجه')}
+  else stat('تمت إزالة الخلفية. ما انكشف وجه واضح، ضبط الإطار يدوياً');
+  frame();ph.cut=null;drawPhoto();
+ }catch(e){console.error(e);stat('تعذّر تشغيل الإزالة الذكية هنا، استُخدمت الإزالة البسيطة. صحّح بالفرشاة');simpleMask();frame();drawPhoto()}
+}
+function simpleMask(){
+ const s=Math.min(1,500/Math.max(ph.src.width,ph.src.height)),W=Math.round(ph.src.width*s),H=Math.round(ph.src.height*s);
+ const c=cnv(W,H),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ph.src,0,0,W,H);const p=x.getImageData(0,0,W,H).data;
+ const seen=new Uint8Array(W*H),st=[];
+ const near=(i,j)=>Math.hypot(p[i*4]-p[j*4],p[i*4+1]-p[j*4+1],p[i*4+2]-p[j*4+2])<18;
+ for(let i=0;i<W;i++)st.push(i,(H-1)*W+i);for(let j=0;j<H;j++)st.push(j*W,j*W+W-1);
+ st.forEach(i=>seen[i]=1);
+ while(st.length){const k=st.pop(),xx=k%W,yy=(k/W)|0;for(const [n,ok] of [[k-1,xx>0],[k+1,xx<W-1],[k-W,yy>0],[k+W,yy<H-1]])if(ok&&!seen[n]&&near(k,n)){seen[n]=1;st.push(n)}}
+ const mc=cnv(W,H),mx=mc.getContext('2d'),md=mx.createImageData(W,H);
+ for(let i=0;i<W*H;i++){md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=seen[i]?0:255}
+ mx.putImageData(md,0,0);ph.mask=mc;ph.cut=null;
+}
+function ensureMask(){if(ph.mask)return;const s=Math.min(1,1024/Math.max(ph.src.width,ph.src.height)),c=cnv(ph.src.width*s,ph.src.height*s),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);ph.mask=c}
+const outPx=()=>[Math.round(ph.size[0]*MM),Math.round(ph.size[1]*MM)];
+const headRatio=()=>ph.size[1]>=ph.size[0]*1.15?0.66:0.6, TOP=0.09;
+function frame(){
+ const [W,H]=outPx();if(!ph.src)return;
+ if(!ph.head){const s=Math.max(W/ph.src.width,H/ph.src.height);ph.base={s,ox:(W-ph.src.width*s)/2,oy:(H-ph.src.height*s)/2};return}
+ const s=H*headRatio()/Math.max(10,ph.head.chin-ph.head.top);
+ ph.base={s,ox:W/2-ph.head.cx*s,oy:H*TOP-ph.head.top*s};
+}
+function photoLayer(){
+ if(!ph.adjC){const c=cnv(ph.src.width,ph.src.height);c.getContext('2d').drawImage(ph.src,0,0);ph.adjC=enhance(c,ph.a,false);ph.cut=null}
+ if(!ph.rm||!ph.mask)return ph.adjC;
+ if(!ph.cut){const c=cnv(ph.src.width,ph.src.height),x=c.getContext('2d');x.filter='blur(1.2px)';x.drawImage(ph.mask,0,0,c.width,c.height);x.filter='none';x.globalCompositeOperation='source-in';x.drawImage(ph.adjC,0,0);ph.cut=c}
+ return ph.cut;
+}
+function renderPhoto(){
+ const [W,H]=outPx(),c=cnv(W,H),x=c.getContext('2d');x.fillStyle=ph.rm?pset.bg:'#fff';x.fillRect(0,0,W,H);
+ if(!ph.src)return c;
+ const b=ph.base,s=b.s*ph.zoom,cx=W/2,cy=H*0.4;
+ const ox=cx-(cx-b.ox)*ph.zoom+ph.dx,oy=cy-(cy-b.oy)*ph.zoom+ph.dy;
+ ph.tf={s,ox,oy};
+ x.imageSmoothingQuality='high';x.drawImage(photoLayer(),ox,oy,ph.src.width*s,ph.src.height*s);
+ return c;
+}
+let single=null,raf=0;
+function drawPhoto(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawPhotoNow()})}
+function drawPhotoNow(){
+ const v=$('#phView');single=renderPhoto();v.width=single.width;v.height=single.height;
+ const g=v.getContext('2d');g.drawImage(single,0,0);const W=v.width,H=v.height;
+ if(ph.src&&pset.guide){
+  const t=H*TOP,b=H*(TOP+headRatio()),lw=Math.max(2,W/200);
+  g.strokeStyle='rgba(200,16,46,.75)';g.lineWidth=lw;g.setLineDash([10,8]);
+  [t,b].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()});
+  g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();g.setLineDash([]);
+  g.beginPath();g.ellipse(W/2,(t+b)/2+(b-t)*.04,(b-t)*.37,(b-t)*.5,0,0,7);g.stroke();
+  g.fillStyle='rgba(200,16,46,.9)';g.font=`${Math.round(W/22)}px "IBM Plex Sans Arabic",Tahoma`;g.direction='rtl';g.textAlign='right';
+  g.fillText('قمة الراس',W-8,t-6);g.fillText('الحنك',W-8,b-6);
+ }
+ if(ph.cur&&ph.mode!=='move'){g.beginPath();g.arc(ph.cur[0],ph.cur[1],ph.brush*W/413,0,7);g.lineWidth=2;g.strokeStyle=ph.mode==='erase'?'#c8102e':'#0a8';g.stroke()}
+ drawPhotoSheet();
+}
+function sheetLayout(){
+ const [PW,PH,M]=pset.paper==='a4'?[210,297,8]:[102,152,4],[w,h]=ph.size,G=3;
+ const cols=Math.max(1,Math.floor((PW-2*M+G)/(w+G))),rows=Math.max(1,Math.floor((PH-2*M+G)/(h+G)));
+ const cap=cols*rows,want=pset.count==='max'?cap:+pset.count,n=Math.min(want,cap);
+ const uc=Math.min(cols,n),ur=Math.ceil(n/uc);
+ const x0=(PW-(uc*w+(uc-1)*G))/2,y0=PW>150?M+4:(PH-(ur*h+(ur-1)*G))/2;
+ const pos=[];for(let i=0;i<n;i++)pos.push([x0+(i%uc)*(w+G),y0+((i/uc)|0)*(h+G)]);
+ return {PW,PH,w,h,pos,want,cap};
+}
+function drawSheetTo(c,s,img){
+ const L=sheetLayout(),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ for(const [px,py] of L.pos){
+  if(img)x.drawImage(img,px*s,py*s,L.w*s,L.h*s);else{x.strokeStyle='#bbb';x.setLineDash([5,4]);x.strokeRect(px*s,py*s,L.w*s,L.h*s);x.setLineDash([])}
+  if(pset.cut&&img){x.strokeStyle='#9a9a9a';x.lineWidth=Math.max(1,.15*s);x.strokeRect(px*s,py*s,L.w*s,L.h*s)}
+ }
+ return L;
+}
+function drawPhotoSheet(){
+ const c=$('#phSheet'),pa=pset.paper==='a4'?[210,297]:[102,152],s=840/pa[0];
+ c.width=840;c.height=Math.round(pa[1]*s);
+ const L=drawSheetTo(c,s,ph.src?single:null);
+ $('#phFit').textContent=`${L.pos.length} صور بمقاس ${ph.size[0]/10} × ${ph.size[1]/10} سم`+(L.want>L.cap?` — الورقة تسع ${L.cap} فقط`:'');
+}
+/* photo interaction: move / brush */
+const v=$('#phView');let pd=null;
+const vPt=e=>{const r=v.getBoundingClientRect(),k=v.width/r.width;return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+function paintAt(p){
+ const t=ph.tf;if(!t)return;
+ const mk=ph.mask.width/ph.src.width,mx=(p[0]-t.ox)/t.s*mk,my=(p[1]-t.oy)/t.s*mk,rad=ph.brush/t.s*mk;
+ const g=ph.mask.getContext('2d');g.save();
+ g.globalCompositeOperation=ph.mode==='erase'?'destination-out':'source-over';g.fillStyle='#fff';
+ const last=pd.last||[mx,my],steps=Math.max(1,Math.ceil(Math.hypot(mx-last[0],my-last[1])/(rad*.4)));
+ for(let i=1;i<=steps;i++){g.beginPath();g.arc(last[0]+(mx-last[0])*i/steps,last[1]+(my-last[1])*i/steps,rad,0,7);g.fill()}
+ g.restore();pd.last=[mx,my];ph.cut=null;drawPhoto();
+}
+v.addEventListener('pointerdown',e=>{if(!ph.src)return;v.setPointerCapture(e.pointerId);const p=vPt(e);
+ if(ph.mode==='move'){pd={x:e.clientX,y:e.clientY,dx:ph.dx,dy:ph.dy};return}
+ if(!ph.rm){ph.rm=true;$('#phRm').checked=true}
+ ensureMask();ph.undo.push(ph.mask.getContext('2d').getImageData(0,0,ph.mask.width,ph.mask.height));if(ph.undo.length>20)ph.undo.shift();$('#undo').disabled=false;
+ pd={};paintAt(p)});
+v.addEventListener('pointermove',e=>{const p=vPt(e);ph.cur=p;
+ if(!pd){if(ph.mode!=='move')drawPhoto();return}
+ if(ph.mode==='move'){const k=v.width/v.getBoundingClientRect().width;ph.dx=pd.dx+(e.clientX-pd.x)*k;ph.dy=pd.dy+(e.clientY-pd.y)*k;drawPhoto()}
+ else paintAt(p)});
+v.addEventListener('pointerup',()=>{pd=null});
+v.addEventListener('pointerleave',()=>{ph.cur=null;if(!pd)drawPhoto()});
+$$('.seg button').forEach(b=>b.onclick=()=>{ph.mode=b.dataset.mode;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#brushRow').hidden=ph.mode==='move';v.classList.toggle('paint',ph.mode!=='move')});
+$('#brush').oninput=e=>{ph.brush=+e.target.value;e.target.nextElementSibling.value=e.target.value};
+$('#undo').onclick=()=>{const d=ph.undo.pop();if(d){ph.mask.getContext('2d').putImageData(d,0,0);ph.cut=null;drawPhoto()}$('#undo').disabled=!ph.undo.length};
+$('#guide').onchange=e=>{pset.guide=e.target.checked;persist();drawPhoto()};
+const setZoomUI=()=>{$('#phZoom').value=Math.round(ph.zoom*100);$('#phZoom').nextElementSibling.value=Math.round(ph.zoom*100)};
+$('#phZoom').oninput=e=>{ph.zoom=e.target.value/100;e.target.nextElementSibling.value=e.target.value;drawPhoto()};
+[['phBr','b'],['phCo','c'],['phSh','s']].forEach(([id,k])=>$('#'+id).oninput=e=>{ph.a[k]=+e.target.value;e.target.nextElementSibling.value=e.target.value;ph.adjC=null;ph.src&&drawPhoto()});
+$('#phAuto').onchange=e=>{ph.a.auto=e.target.checked;ph.adjC=null;ph.src&&drawPhoto()};
+$('#phRm').onchange=async e=>{ph.rm=e.target.checked;if(ph.rm&&ph.src&&!ph.mask)await segment();drawPhoto()};
+$('#phReframe').onclick=()=>{ph.zoom=1;ph.dx=ph.dy=0;setZoomUI();frame();drawPhoto()};
+function setSize(){
+ pset.size=$('#phSize').value;$('#phCustom').hidden=pset.size!=='custom';
+ pset.w=clamp(+$('#phW').value||35,15,100);pset.h=clamp(+$('#phH').value||45,15,120);
+ ph.size=pset.size==='custom'?[pset.w,pset.h]:pset.size.split('x').map(Number);
+ persist();frame();drawPhoto();if(opt.phOn)drawSheets();
+}
+$('#phSize').onchange=setSize;$('#phW').onchange=setSize;$('#phH').onchange=setSize;
+$('#phCount').onchange=e=>{pset.count=e.target.value;persist();drawPhotoSheet()};
+$('#phPaper').onchange=e=>{pset.paper=e.target.value;persist();drawPhotoSheet()};
+$('#phCut').onchange=e=>{pset.cut=e.target.checked;persist();drawPhotoSheet()};
+function photoSheetFinal(){if(!ph.src){toast('ارفع صورة أولاً');return null}const pa=pset.paper==='a4'?[210,297]:[102,152];const c=cnv(pa[0]*MM,pa[1]*MM);drawSheetTo(c,MM,renderPhoto());return [c,pa]}
+$('#pdfP').onclick=()=>{const r=photoSheetFinal();if(!r)return;const b=pdfFrom([r[0]],r[1]);b&&save('صور-معاملات.pdf',b)};
+$('#pngP').onclick=async()=>{const r=photoSheetFinal();if(!r)return;save('صور-معاملات.png',await toBlob(r[0]))};
+$('#oneP').onclick=async()=>{if(!ph.src){toast('ارفع صورة أولاً');return}save('صورة-شخصية.jpg',await toBlob(renderPhoto(),'image/jpeg',.95))};
+$('#prP').onclick=()=>{const r=photoSheetFinal();r&&printPages([r[0]],r[1])};
+
+/* ---------- init ---------- */
+if(STANDALONE){$('#prC').hidden=false;$('#prP').hidden=false}
+applyOpt();renderBg();
+$('#phSize').value=pset.size;$('#phW').value=pset.w;$('#phH').value=pset.h;$('#phCount').value=pset.count;$('#phPaper').value=pset.paper;$('#phCut').checked=pset.cut;$('#guide').checked=pset.guide;
+$('#phCustom').hidden=pset.size!=='custom';ph.size=pset.size==='custom'?[pset.w,pset.h]:pset.size.split('x').map(Number);
+renderPeople();drawPhotoNow();
+}
+</script>
+</body>
+</html>
